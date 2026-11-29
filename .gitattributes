@@ -1,0 +1,3 @@
+linux-network-manager.sh text eol=lf
+test-network-validation.sh text eol=lf
+test-network-ufw.sh text eol=lf
