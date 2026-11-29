@@ -182,7 +182,7 @@ sync_rules() {
 }
 allow() {
     check; strict && effective || die '请先启用默认阻断。'
-    local name z hp cp proto cid net ip
+    local name z hp cp proto cid net ip target
     podman ps --format 'table {{.ID}}\t{{.Names}}\t{{.Status}}'
     read -r -p '容器名称或 ID：' name
     [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die '容器名称无效。'
@@ -191,7 +191,8 @@ allow() {
     [[ $(podman network inspect "$net" --format '{{.Driver}}') == bridge ]] || die '只支持 bridge 网络。'
     firewall-cmd --get-active-zones
     read -r -p '外部入口区域 [public]：' z; z=${z:-public}; zone "$z" || die '区域无效。'
-    [[ $(firewall-cmd --zone="$z" --get-target) != ACCEPT ]] || die '不能使用 trusted/ACCEPT 入口区域。'
+    target=$(firewall-cmd --permanent --zone="$z" --get-target) || die '无法读取入口区域目标，拒绝继续。'
+    [[ $target != ACCEPT ]] || die '不能使用 trusted/ACCEPT 入口区域。'
     read -r -p '宿主机端口：' hp; port "$hp" || die '端口无效。'; hp=$((10#$hp))
     read -r -p '容器服务端口：' cp; port "$cp" || die '端口无效。'; cp=$((10#$cp))
     read -r -p '协议 tcp/udp [tcp]：' proto; proto=${proto:-tcp}; [[ $proto == tcp || $proto == udp ]] || die '协议无效。'

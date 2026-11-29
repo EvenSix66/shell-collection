@@ -44,6 +44,6 @@ sudo journalctl -u podman-port-guard.service
 
 `bash -n podman-firewall.sh` 与 `bash test-podman-firewall.sh` 不修改真实防火墙，验证状态输入、重复同步、IP 变化、停止清理、撤销与外部冲突。实机测试记录在提交说明/运维会话中；不将模拟结果宣传为跨发行版验证。
 
-2026-11-29 在 Rocky Linux 10.3 / Podman 6.1.4 / firewalld 2.4.3 完成：安装、语法检查、离线测试、严格模式启用、规则链校验、容器内部 HTTP 成功、从另一台设备访问宿主 8888 超时、原有 SSH/HTTP 正常。未执行真实放行，以保留用户要求的“先阻断测试”状态；放行、撤销和重启恢复还需要后续端到端验证。
+2026-11-29 在 Rocky Linux 10.3 / Podman 6.1.4 / firewalld 2.4.3 完成：安装、语法检查、离线测试、严格模式启用、规则链校验、容器内部 HTTP 成功、从另一台设备访问宿主 8888 超时、原有 SSH/HTTP 正常。用户确认后通过菜单放行 8888/TCP，外部请求返回 HTTP 200。修正了 firewalld get-target 必须搭配 --permanent 的版本兼容性检查。撤销和重启恢复仍需要后续端到端验证。
 
 依据：[firewalld StrictForwardPorts](https://firewalld.org/2024/11/strict-forward-ports)、[Netavark 与 firewalld](https://github.com/containers/netavark/blob/main/docs/netavark-firewalld.7.md)。
